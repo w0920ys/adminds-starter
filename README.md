@@ -38,6 +38,26 @@ npm run lint     # oxlint
 `npm` 패키지가 아니라 소스 코드로 들어와 있으므로, 프로젝트에 맞게 자유롭게
 고쳐 씁니다.
 
+## 디자인 시스템 갱신 받기
+
+이 템플릿은 클론하는 순간 복사본입니다. 원본이 바뀌어도 저절로 따라오지 않습니다.
+갱신은 레지스트리에서 받습니다.
+
+```bash
+npx shadcn@latest add https://adminds.vercel.app/r/table.json --overwrite   # 하나만
+npx shadcn@latest add https://adminds.vercel.app/r/tokens.json --overwrite  # 토큰만
+```
+
+`components.json`이 이미 맞춰져 있으므로 그대로 돌아갑니다.
+
+받기 전에 한 가지 정하고 시작하세요. **고친 컴포넌트는 갱신을 받으면 덮어써집니다.**
+실무에서는 이렇게 갈립니다.
+
+- **토큰은 마음껏 받습니다.** 파일 하나고 서비스가 고칠 일이 거의 없습니다.
+- **고친 컴포넌트는 받지 않습니다.** 대신 고친 것을 디자인 시스템 쪽으로 올리는 편이
+  낫습니다. 그래야 다음 서비스도 그것을 씁니다.
+
+
 ## Tailwind v4는 선택이 아니다
 
 토큰이 `@theme inline`과 `@custom-variant`(Tailwind v4 문법)로 정의되어
