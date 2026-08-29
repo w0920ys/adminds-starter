@@ -1,15 +1,25 @@
 # adminds 업스트림 반영 대상 — 모먹지 애널리틱스 대시보드에서 나온 신규 컴포넌트
 
-이 프로젝트(모먹지 애널리틱스 대시보드)를 만들며 adminds 원본 레지스트리
-(`https://adminds.vercel.app`)에 없던 컴포넌트 10개를 `src/components/ui/`에
-기존 26개와 **같은 컨벤션**(flat 파일, `data-slot` 속성, cva variant, 토큰
-기반 색상, 범용 props — 이 대시보드 고유의 데이터 모양에 묶이지 않음)으로
-추가했다. 지금은 이 프로젝트 로컬 카피에만 있다.
+모먹지 애널리틱스 대시보드(별도 저장소 `momeokji-admin`)를 만들며 adminds
+원본 레지스트리(`https://adminds.vercel.app`)에 없던 컴포넌트 10개가 필요해
+져서, adminds의 기존 26개와 **같은 컨벤션**(flat 파일, `data-slot` 속성, cva
+variant, 토큰 기반 색상, 범용 props — 대시보드 고유의 데이터 모양에 묶이지
+않음)으로 만들었다.
 
-**이 문서의 용도**: adminds 본체(디자인 시스템)에 이 10개를 반영할 때 참고할
-스펙. 반영 후에는 이 프로젝트에서 로컬 구현을 지우고
+**지금 상태(중요)**: 이 10개는 두 곳에 물리적으로 존재한다.
+- **이 저장소(`adminds-starter`)의 `src/components/ui/`** — 소스 그대로 남아있지만
+  `App.tsx`(컴포넌트 검토 페이지)는 아직 이걸 보여주지 않는다. adminds가
+  "다음 서비스도 쓰는" 컴포넌트 라이브러리 역할을 하도록, 실제 대시보드
+  코드에서 분리해 여기 남겨둔 것.
+- **`momeokji-admin` 저장소** — 실제로 이 10개를 **쓰고 있는** 곳. 대시보드가
+  로컬 카피로 클론해 간 상태(shadcn 컨벤션대로 npm 패키지가 아니라 소스로
+  복사됨).
+
+**이 문서의 용도**: adminds 본체(디자인 시스템) 레지스트리에 이 10개를 정식
+반영할 때 참고할 스펙. 반영 후에는 `momeokji-admin`에서 로컬 구현을 지우고
 `npx shadcn@latest add https://adminds.vercel.app/r/<name>.json --overwrite`
-로 정식 버전으로 교체한다(README의 "디자인 시스템 갱신 받기" 절차 그대로).
+로 정식 버전으로 교체한다(momeokji-admin의 README "디자인 시스템 갱신 받기"
+절차 그대로) — 이 저장소(`adminds-starter`) 쪽 소스는 반영의 원본이므로 그대로 둔다.
 
 ---
 
@@ -347,10 +357,14 @@ function PageHeader(props: {
 
 ---
 
-## 로컬 → 정식 교체 체크리스트 (업스트림 반영 후)
+## 로컬 → 정식 교체 체크리스트 (업스트림 반영 후, `momeokji-admin` 저장소에서 진행)
 
 - [ ] `npx shadcn@latest add https://adminds.vercel.app/r/<name>.json --overwrite` 10회(또는 일괄)
 - [ ] `src/styles/chart-tokens.css` 삭제, `tokens.css`가 정식으로 `--chart-1..6`을 포함하는지 확인
-- [ ] `src/lib/metrics/*`, `src/lib/format.ts`는 앱 고유 코드이므로 **교체 대상 아님** — 그대로 둠
+- [ ] `src/lib/metrics/*`, `src/lib/format.ts`, `src/lib/auth.tsx`, `src/lib/supabase.ts`,
+      `src/lib/alerts.ts`, `src/lib/design-system.ts`, `src/pages/*`는 momeokji-admin
+      고유 코드이므로 **교체 대상 아님** — 그대로 둠
 - [ ] `App.tsx`가 새 임포트 경로로도 그대로 빌드되는지(`npm run build`) 확인
-- [ ] 브라우저로 8개 섹션 전부 재검증(라이트/다크, 데스크톱/모바일, 사이드바 내비 스크롤) — 특히 위에 적어둔 3개 실패 모드(ChartLine xKey, ChartDonut 범례, AppShell 스크롤)가 정식 버전에서 재발하지 않는지
+- [ ] 브라우저로 홈/설정 포함 전 섹션 재검증(라이트/다크, 데스크톱/모바일, 사이드바 내비 스크롤) — 특히 위에 적어둔 3개 실패 모드(ChartLine xKey, ChartDonut 범례, AppShell 스크롤)가 정식 버전에서 재발하지 않는지
+- [ ] 이 저장소(`adminds-starter`)의 `src/components/ui/` 로컬 소스도 레지스트리 정식
+      버전으로 갱신(원본이 곧 이 소스이므로, 반영 PR/커밋 자체가 이 작업)
