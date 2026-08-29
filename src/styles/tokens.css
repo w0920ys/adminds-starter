@@ -1,9 +1,11 @@
 /*
  * 이 파일은 어드민 디자인 시스템(adminds)의 토큰 원본과 한 곳만 다르다 —
- * 원본에 있던 `html, body { overflow: hidden }`을 뺐다. 그것은 문서 사이트가
- * 스크롤을 main 하나에 몰아 주려고 둔 것이라 보통의 앱에서는 페이지가
- * 아예 굴러가지 않는다. 나머지는 그대로이므로 원본이 바뀌면 그대로 덮어쓰고
- * 이 한 줄만 다시 빼면 된다.
+ * 원본에 있던 `html, body { overflow: hidden }`을 뺐다. 원본은 AppShell
+ * 패턴(main만 스크롤, 문서 레벨은 안 함)을 전제하지만, 이 저장소의
+ * App.tsx는 AppShell 없이 컴포넌트를 쭉 나열한 평범한 긴 페이지다 —
+ * 그 상태로 overflow: hidden을 걸면 이 검토 페이지 자체가 스크롤이
+ * 안 돼서 절반도 못 본다. AppShell을 실제로 쓰는 서비스를 시작할 때는
+ * (app-shell.tsx를 가져다 쓰기 시작하면) 이 블록을 다시 넣는 걸 검토할 것.
  */
 
 /* 다크 테마 전환: 루트의 .dark 클래스 */
@@ -17,6 +19,10 @@
   .state-hover & { @slot }
 }
 @custom-variant focus-visible (&:focus-visible, .state-focus &);
+/* File Upload의 드래그 오버 상태. 실제로는 파일을 끌고 영역 위에 왔을 때만
+   data-dragging="true"가 붙는다 — .state-dragging 안의 자손은 끌지 않아도
+   그 스타일을 강제로 받는다. */
+@custom-variant dragging (&[data-dragging='true'], .state-dragging &);
 
 :root {
   --radius: 0.5rem;
@@ -93,6 +99,22 @@
    * 곳에 번지지 않는다.
    */
   --annotation: oklch(0.55 0.22 285);
+  /*
+   * 범주형(categorical) 시리즈 색 6개. dataviz 스킬의 validate_palette.js로
+   * 라이트/다크 각각 전 항목(명도대·채도하한·CVD 분리·정상시각 하한·대비)
+   * 통과를 확인한 값이다(adminds-starter의 momeokji-admin 대시보드에서
+   * 검증). 상태색(info/success/warning/destructive)은 상태 표현에 예약돼
+   * 있어 시리즈 색으로 재사용하지 않는다 — 그래서 별도 6색을 둔다. 순서는
+   * 고정이고 절대 순환하지 않는다(7번째 시리즈부터는 호출부가 "기타"로
+   * 접는다). 1 indigo(주 계열) 2 teal 3 orange(브랜드계) 4 pink 5 lime
+   * 6 violet.
+   */
+  --chart-1: #4f46e5;
+  --chart-2: #0d9488;
+  --chart-3: #ea580c;
+  --chart-4: #db2777;
+  --chart-5: #65a30d;
+  --chart-6: #7c3aed;
   --annotation-muted: oklch(0.573 0.14 285);
 }
 
@@ -146,6 +168,13 @@
 
   --annotation: oklch(0.75 0.16 285);
   --annotation-muted: oklch(0.62 0.12 285);
+
+  --chart-1: #6366f1;
+  --chart-2: #0d9488;
+  --chart-3: #ea580c;
+  --chart-4: #db2777;
+  --chart-5: #65a30d;
+  --chart-6: #8b5cf6;
 }
 
 @theme inline {
@@ -199,8 +228,61 @@
   --shadow-card: 0 1px 2px 0 oklch(0 0 0 / 0.04);
   --shadow-popover: 0 8px 24px -6px oklch(0 0 0 / 0.12);
 
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: calc(1 / 0.6875);
+  /*
+   * 열두 단계(text-11~text-48) 전부의 크기와 줄 간격을 Tailwind 기본값 대신 새로
+   * 정의한다. 이름도 픽셀 값으로 바꿔 text-lg·text-xl 같은 T셔츠 이름은 이제 없다.
+   * 기본값 비율(1.33·1.43·1.5 안팎)로는 한 줄이 길어지면 글자벽으로 읽힌다 —
+   * 한글은 음절이 네모 덩어리라 같은 비율에서도 라틴 문자보다 빽빽해 보인다.
+   * 값은 전부 4의 배수인 정수 픽셀로 잡았다. Spacing 문서가 정한 간격 규칙이
+   * 4px 배수(4·8·12·16·24·32·40·48·64)라서, 줄 상자 높이도 같은 눈금에 놓여야
+   * 컨트롤 높이와 어긋나지 않는다.
+   *
+   * text-11(11px, 옛 이름 text-2xs)은 자격 조건 셋을 모두 만족할 때만 쓴다 —
+   * ① 그 글자가 유일한 정보원이 아니다(옆의 아이콘·색·더 큰 글자가 같은 뜻을
+   * 이미 전달해, 이 글자가 안 읽혀도 과업을 끝낼 수 있다). ② 한두 글자
+   * 수준으로 극히 짧다. ③ 담는 그릇의 크기가 이 시스템의 다른 규칙(아이콘
+   * 지름, 그리드 칸 폭 등)에 못 박혀 있다 — "좁아 보여서"는 조건이 아니다.
+   *
+   * 값은 남겨 두지만 지금 이 셋을 다 통과하는 자리는 코드베이스 어디에도
+   * 없다. Badge·메뉴 그룹 라벨·요일 머리가 전에는 이 값을 썼지만 셋 다
+   * ③이 거짓이었다(text-12로 올려도 안 깨졌다) — 그래서 실제로 쓰는 최소
+   * 크기는 text-12부터다. 자세한 사정은 TypographyPage의 Scale을 본다.
+   */
+  --text-11: 0.6875rem;
+  --text-11--line-height: 1rem;
+
+  --text-12: 0.75rem;
+  --text-12--line-height: 1.25rem;
+
+  --text-14: 0.875rem;
+  --text-14--line-height: 1.5rem;
+
+  --text-16: 1rem;
+  --text-16--line-height: 1.75rem;
+
+  --text-18: 1.125rem;
+  --text-18--line-height: 1.75rem;
+
+  --text-20: 1.25rem;
+  --text-20--line-height: 1.75rem;
+
+  --text-22: 1.375rem;
+  --text-22--line-height: 2rem;
+
+  --text-24: 1.5rem;
+  --text-24--line-height: 2rem;
+
+  --text-28: 1.75rem;
+  --text-28--line-height: 2.5rem;
+
+  --text-32: 2rem;
+  --text-32--line-height: 2.75rem;
+
+  --text-40: 2.5rem;
+  --text-40--line-height: 3.25rem;
+
+  --text-48: 3rem;
+  --text-48--line-height: 4rem;
 
   /* Pretendard를 앞에 두고 시스템 폰트를 폴백으로 남긴다.
      CDN이 막히거나 폰트가 아직 오지 않아도 한글이 깨지지 않게 한다. */
@@ -230,6 +312,27 @@
       transform: translateX(400%);
     }
   }
+}
+
+/*
+ * 위 --chart-N을 별도의 @theme inline 블록에 둔다 — 기존 블록에 합치지
+ * 않는다. Tailwind v4는 @theme inline 토큰을, 그 이름으로 된 유틸리티
+ * 클래스(예: bg-chart-2)를 코드 어딘가에서 실제로 써야만 최종 CSS로
+ * 방출한다. 아래 차트 컴포넌트들은 색을 recharts SVG에 var(--chart-N)로
+ * 직접 물리고 bg-chart-N 같은 유틸리티 클래스로는 쓰지 않으므로, 합쳤을
+ * 경우 안 쓰인 --color-chart-2~5가 트리셰이킹으로 통째로 빠지고 1·6만
+ * 우연히 다른 경로로 살아남아 시리즈 절반이 무색으로 렌더되는 사고를
+ * momeokji-admin에서 이미 겪었다(원본 chart-tokens.css 주석 참고). 이
+ * 블록은 나중에 누군가 bg-chart-N 유틸리티를 직접 쓰고 싶을 때를 위한
+ * 자리만 남겨 둔다 — 지금 코드 경로는 위 원시 --chart-N을 직접 참조한다.
+ */
+@theme inline {
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
 }
 
 @layer base {
