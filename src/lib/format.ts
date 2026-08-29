@@ -1,5 +1,3 @@
-import type { EntryPath, Unit } from './metrics/types'
-
 const nf = new Intl.NumberFormat('ko-KR')
 
 export function formatNumber(n: number): string {
@@ -17,36 +15,8 @@ export function formatPercent(n: number, digits = 1): string {
   return `${n.toFixed(digits)}%`
 }
 
-export function formatValue(value: number, unit: Unit): string {
-  switch (unit) {
-    case 'percent':
-      return formatPercent(value)
-    case 'won':
-      return `₩${formatNumber(value)}`
-    case 'ratio':
-      return value.toFixed(1)
-    case 'days':
-      return `${value.toFixed(1)}일`
-    case 'count':
-    default:
-      return formatNumber(value)
-  }
-}
-
 /** 증감 배지 문구. +12.4% / -3.1%. */
 export function formatDelta(deltaPct: number): string {
   const sign = deltaPct > 0 ? '+' : ''
   return `${sign}${deltaPct.toFixed(1)}%`
-}
-
-const entryPathLabels: Record<EntryPath, string> = {
-  direct: '직접 방문',
-  utm: 'UTM 캠페인',
-  push: '알림',
-  room: '함께 정하기 링크',
-  install: '홈 화면 설치',
-}
-
-export function entryPathLabel(path: EntryPath): string {
-  return entryPathLabels[path]
 }

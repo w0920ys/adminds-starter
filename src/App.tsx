@@ -1,473 +1,691 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
-  Activity,
-  Coins,
-  Dices,
-  GitCompare,
-  Home as HomeIcon,
-  Inbox,
-  ListChecks,
-  Moon,
-  Repeat2,
-  Settings as SettingsIcon,
-  Share2,
   Sun,
-  UserPlus,
+  Moon,
+  Plus,
+  Pencil,
+  Trash2,
+  Settings,
+  Bell,
+  Info,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  Inbox,
+  MoreHorizontal,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
 
 import { useTheme } from '@/lib/theme'
-import { useAuth } from '@/lib/auth'
-import { mockSource } from '@/lib/metrics/mock'
-import type { DashboardData, DateRange } from '@/lib/metrics/types'
-import { entryPathLabel, formatCompact, formatNumber, formatPercent, formatValue } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
-import { AppShell, type AppShellNavItem } from '@/components/ui/app-shell'
-import { PageHeader } from '@/components/ui/page-header'
-import { StatCard } from '@/components/ui/stat-card'
-import { TrendBadge } from '@/components/ui/trend-badge'
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  BreadcrumbEllipsis,
+} from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardAction,
+  CardContent,
+  CardFooter,
+} from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  DescriptionList,
+  DescriptionItem,
+  DescriptionTerm,
+  DescriptionDetail,
+} from '@/components/ui/description-list'
+import {
+  Dialog,
+  DialogTrigger,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from '@/components/ui/dropdown-menu'
+import {
+  EmptyState,
+  EmptyStateIcon,
+  EmptyStateTitle,
+  EmptyStateDescription,
+  EmptyStateAction,
+} from '@/components/ui/empty-state'
+import { Input } from '@/components/ui/input'
+import { Pagination, PaginationContent, PaginationItem, PaginationInfo } from '@/components/ui/pagination'
 import { Progress } from '@/components/ui/progress'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
+import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { EmptyState, EmptyStateDescription, EmptyStateIcon, EmptyStateTitle } from '@/components/ui/empty-state'
-import { TooltipProvider } from '@/components/ui/tooltip'
-import { ChartLine } from '@/components/ui/chart-line'
-import { ChartBarHorizontal } from '@/components/ui/chart-bar-horizontal'
-import { ChartBarVertical } from '@/components/ui/chart-bar-vertical'
-import { ChartFunnel } from '@/components/ui/chart-funnel'
-import { ChartDonut } from '@/components/ui/chart-donut'
-import { LoginPage } from '@/pages/LoginPage'
-import { SetNewPasswordPage } from '@/pages/SetNewPasswordPage'
-import { HomeSection } from '@/pages/HomeSection'
-import { SettingsSection } from '@/pages/SettingsSection'
+import { Steps, Step, StepIndicator, StepLabel, StepDescription } from '@/components/ui/steps'
+import { Switch } from '@/components/ui/switch'
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
+import { ToastProvider, ToastViewport, Toast, ToastTitle, ToastAction, ToastClose } from '@/components/ui/toast'
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
 
 /*
- * 모먹지 애널리틱스 대시보드. 계획(docs/superpowers/specs 대신 세션 계획
- * 파일)의 Part 1 — 유입 · 재방문 · 룰렛 핵심 사용을 최상위 축으로, 그
- * 아래 기능 채택 · 바이럴 · 채널 비교 · 수익화(placeholder)를 둔다.
+ * 이 파일이 하는 일은 문서화가 아니라 점검이다. 새 서비스를 시작하는
+ * 사람이 클론 직후 이 화면 하나만 보고 26개 컴포넌트가 실제로 그려지고,
+ * 토큰이 풀리고, 라이트·다크 두 테마가 맞는지 확인한다. 그래서 각
+ * 컴포넌트를 설명하지 않고 그냥 대표적인 쓰임 하나만 놓는다. 이 화면이
+ * 필요 없어지면(실제 제품 화면을 채우기 시작하면) 그대로 지운다.
  *
- * 이 파일은 디자인 시스템 컴포넌트(components/ui/*)를 "조합"만 한다 —
- * 새 차트·타일 종류가 필요해지면 이 파일이 아니라 시스템 쪽에 더한다.
- * 데이터는 지금 MockSource(src/lib/metrics/mock.ts)를 쓰고, PostHog 계측
- * 후 PostHogSource로 source.ts 인터페이스만 바꿔 낀다 — 이 화면은 그
- * 교체를 몰라도 된다.
+ * 그룹은 원본 시스템의 분류(Actions·Inputs·Navigation·Data Display·
+ * Feedback)를 그대로 따른다. 타일 하나가 파일 하나에 대응한다 — 26개
+ * 컴포넌트 파일과 타일 26개가 정확히 맞아떨어진다.
  */
 
-const NAV: AppShellNavItem[] = [
-  { id: 'home', label: '홈', icon: HomeIcon },
-  { id: 'acquisition', label: '유입', icon: UserPlus },
-  { id: 'retention', label: '재방문', icon: Repeat2 },
-  { id: 'roulette', label: '룰렛 핵심 사용', icon: Dices },
-  { id: 'engagement', label: '핵심 인게이지먼트', icon: Activity },
-  { id: 'features', label: '기능 채택', icon: ListChecks },
-  { id: 'virality', label: '바이럴', icon: Share2 },
-  { id: 'channels', label: '채널 비교', icon: GitCompare },
-  { id: 'monetization', label: '수익화', icon: Coins },
-  { id: 'settings', label: '설정', icon: SettingsIcon },
-]
-
-const RANGE_LABEL: Record<DateRange, string> = { '7d': '최근 7일', '28d': '최근 28일', '90d': '최근 90일' }
-
-/** 섹션 하나의 뼈대 — 제목 + 설명 + 내용. 이 페이지에서만 쓰는 배치용이라 시스템에 넣지 않는다. */
-function Section({
-  id,
-  title,
-  description,
-  children,
-}: {
-  id: string
-  title: string
-  description?: string
-  children: React.ReactNode
-}) {
+/* 타일 하나의 뼈대. Card를 재사용하지 않는다 — Card 자신도 이 목록에서
+ * 검증해야 할 대상이라, 담는 그릇과 담기는 내용물이 같은 컴포넌트면
+ * Card가 실제로 그려지는지 구분할 수 없다. */
+function DemoTile({ name, wide, children }: { name: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-4 flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-        {description && <p className="text-muted-foreground text-sm">{description}</p>}
-      </div>
+    <div className={cn('flex flex-col gap-4 rounded-lg border p-5', wide && 'lg:col-span-2')}>
+      <h3 className="text-sm font-semibold">{name}</h3>
       {children}
-    </section>
+    </div>
   )
 }
 
-function Dashboard({ adminEmail, onSignOut }: { adminEmail: string; onSignOut: () => void }) {
+export function App() {
   const { theme, toggle } = useTheme()
-  const [range, setRange] = useState<DateRange>('28d')
-  const [data, setData] = useState<DashboardData | null>(null)
-  const [activeId, setActiveId] = useState('home')
-
-  useEffect(() => {
-    let cancelled = false
-    mockSource.getDashboard(range).then((d) => {
-      if (!cancelled) setData(d)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [range])
-
-  const handleNavigate = (id: string) => {
-    setActiveId(id)
-    document.getElementById(id)?.scrollIntoView({ block: 'start' })
-  }
-
-  const themeToggle = (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={toggle}
-      aria-label={theme === 'dark' ? '라이트 테마로 전환' : '다크 테마로 전환'}
-    >
-      {theme === 'dark' ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
-    </Button>
-  )
-
-  const rangeSwitch = (
-    <Tabs value={range} onValueChange={(v) => setRange(v as DateRange)}>
-      <TabsList variant="enclosed">
-        {(['7d', '28d', '90d'] as const).map((r) => (
-          <TabsTrigger key={r} value={r} variant="enclosed">
-            {RANGE_LABEL[r]}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
-  )
+  // Toast는 비제어로 두면 트리거를 두 번째 눌렀을 때 재등장을 보장할 수 없다.
+  // 제어 상태로 열고 닫아야 실제로 눌러서 뜨는지 매번 확인할 수 있다.
+  const [toastOpen, setToastOpen] = useState(false)
 
   return (
+    // TooltipProvider·ToastProvider는 트리 최상단에 둔다. Tooltip과 Toast는
+    // 이 두 Provider 없이는 열리지 않고 조용히 아무 일도 하지 않는다.
     <TooltipProvider>
-      <AppShell
-        brand={
-          <span className="flex items-center gap-2">
-            <span className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md text-xs font-bold">
-              모
-            </span>
-            모먹지 애널리틱스
-          </span>
-        }
-        nav={NAV}
-        activeId={activeId}
-        onNavigate={handleNavigate}
-        actions={themeToggle}
-      >
-        <PageHeader
-          title="사용자 대시보드"
-          description={data ? `기준 시각 ${data.updatedAt} · 목업 데이터 — PostHog 계측 후 라이브로 전환됩니다.` : undefined}
-          actions={rangeSwitch}
-        />
+      <ToastProvider>
+        <div className="min-h-svh bg-background text-foreground">
+          <div className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-10">
+            <header className="flex flex-col gap-4 border-b pb-8 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex max-w-2xl flex-col gap-2">
+                <p className="text-sm font-medium text-muted-foreground">Admin Design System Starter</p>
+                <h1 className="text-2xl font-semibold">디자인 시스템 검증 페이지</h1>
+                <p className="text-sm text-muted-foreground">
+                  이 화면은 문서가 아니라 점검 목록입니다. 26개 컴포넌트가 실제로 그려지고 토큰이
+                  정상적으로 풀리는지 한 화면에서 확인합니다. 새 서비스를 시작할 때는 이 파일을
+                  지우고 그 자리에 실제 화면을 채웁니다.
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                onClick={toggle}
+                aria-label={theme === 'dark' ? '라이트 테마로 전환' : '다크 테마로 전환'}
+              >
+                {theme === 'dark' ? (
+                  <Sun aria-hidden className="size-4" />
+                ) : (
+                  <Moon aria-hidden className="size-4" />
+                )}
+                {theme === 'dark' ? '라이트 모드' : '다크 모드'}
+              </Button>
+            </header>
 
-        <div className="flex flex-col gap-10 px-6 py-8">
-          {!data ? (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {Array.from({ length: 8 }, (_, i) => (
-                <Skeleton key={i} shape="block" className="h-24" />
-              ))}
-            </div>
-          ) : (
-            <>
-              {/* 홈 — 로그인 후 처음 보는 화면, 전체 추이 요약 */}
-              <Section id="home" title="홈" description="지금 전체가 어떻게 움직이는지 한눈에.">
-                <HomeSection data={data} onJump={handleNavigate} />
-              </Section>
-
-              {/* ★1 유입 */}
-              <Section id="acquisition" title="유입 (획득)" description="어디서, 어떤 경로로 새 사용자가 들어오는가.">
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                  <Card className="lg:col-span-2">
-                    <CardHeader>
-                      <CardTitle className="text-sm">채널별 신규 유입 추세</CardTitle>
-                      <CardDescription>PWA vs 앱인토스</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <ChartLine
-                        data={data.acquisition.newUsersTrend}
-                        series={[
-                          { key: 'pwa', label: 'PWA' },
-                          { key: 'toss', label: '앱인토스' },
-                        ]}
-                        valueFormatter={formatCompact}
-                      />
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-sm">유입 경로 구성</CardTitle>
-                      <CardDescription>direct / utm / push / room / install</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <ChartDonut
-                        data={data.acquisition.entryShares.map((e) => ({ label: entryPathLabel(e.path), value: e.users }))}
-                        height={180}
-                      />
-                    </CardContent>
-                  </Card>
-                </div>
-
-                <Card padding="none">
-                  <CardHeader>
-                    <CardTitle className="text-sm">유입 소스 (UTM)</CardTitle>
-                    <CardDescription>utm_source / medium / campaign 브레이크다운</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Table label="유입 소스별 신규 유입·활성화율">
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>source</TableHead>
-                          <TableHead>medium</TableHead>
-                          <TableHead>campaign</TableHead>
-                          <TableHead numeric>신규 유입</TableHead>
-                          <TableHead numeric>활성화율</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {data.acquisition.sources.map((row) => (
-                          <TableRow key={`${row.source}-${row.medium}-${row.campaign}`}>
-                            <TableCell className="font-medium">{row.source}</TableCell>
-                            <TableCell className="text-muted-foreground">{row.medium}</TableCell>
-                            <TableCell className="text-muted-foreground">{row.campaign}</TableCell>
-                            <TableCell numeric>{formatNumber(row.newUsers)}</TableCell>
-                            <TableCell numeric>{formatPercent(row.activationRate)}</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-              </Section>
-
-              {/* ★2 재방문 */}
-              <Section id="retention" title="재방문 (재참여)" description="한 번 온 사용자가 다시 돌아오는가 — 특히 알림을 통해.">
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                  <Card className="lg:col-span-2">
-                    <CardHeader>
-                      <CardTitle className="text-sm">주간 리텐션 곡선</CardTitle>
-                      <CardDescription>활성화 여부별 코호트 비교</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <ChartLine
-                        data={data.retention.curve.map((p) => ({ x: `W${p.week}`, all: p.all, activated: p.activated, notActivated: p.notActivated }))}
-                        xKey="x"
-                        series={[
-                          { key: 'all', label: '전체' },
-                          { key: 'activated', label: '활성화 유저' },
-                          { key: 'notActivated', label: '비활성화 유저' },
-                        ]}
-                        valueFormatter={(v) => formatPercent(v, 0)}
-                        yDomain={[0, 100]}
-                      />
-                    </CardContent>
-                  </Card>
-                  <div className="flex flex-col gap-4">
-                    <StatCard label="알림 유입 재방문율" value={formatPercent(data.retention.pushReengagementRate)} hint="알림 클릭으로 재유입된 세션 비율" />
-                    <StatCard label="부활 사용자(30일+)" value={formatNumber(data.retention.resurrectedUsers)} />
+            {/* Actions */}
+            <section className="flex flex-col gap-5">
+              <h2 className="text-lg font-semibold">Actions</h2>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <DemoTile name="Button">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button>기본</Button>
+                    <Button variant="secondary">보조</Button>
+                    <Button variant="outline">외곽선</Button>
+                    <Button variant="ghost">고스트</Button>
+                    <Button variant="destructive">삭제</Button>
+                    <Button variant="link">링크</Button>
+                    <Button size="icon" variant="outline" aria-label="설정">
+                      <Settings aria-hidden className="size-4" />
+                    </Button>
                   </div>
-                </div>
+                </DemoTile>
 
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-sm">유입 경로별 D7 리텐션</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ChartBarHorizontal
-                      data={data.retention.byEntry.map((r) => ({ label: entryPathLabel(r.path), value: r.d7 }))}
-                      valueFormatter={(v) => formatPercent(v)}
-                      perItemColor
-                    />
-                  </CardContent>
-                </Card>
-              </Section>
+                <DemoTile name="DropdownMenu">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline">
+                        <Settings aria-hidden className="size-4" />
+                        작업
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuLabel>항목 작업</DropdownMenuLabel>
+                      <DropdownMenuItem>
+                        <Pencil aria-hidden className="size-4" />
+                        수정
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem destructive>
+                        <Trash2 aria-hidden className="size-4" />
+                        삭제
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </DemoTile>
 
-              {/* ★3 룰렛 핵심 사용 */}
-              <Section id="roulette" title="룰렛 핵심 사용" description="돌리고, 확정하는 핵심 행동 — 모먹지의 존재 이유.">
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-sm">세션 → 스핀 → 확정 퍼널</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <ChartFunnel
-                        data={data.roulette.funnel.map((f) => ({ step: f.step, value: f.users }))}
-                        valueFormatter={formatNumber}
-                      />
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-sm">스핀 깊이 분포</CardTitle>
-                      <CardDescription>한 세션에서 몇 번 돌리고 확정했는가</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <ChartBarVertical
-                        data={data.roulette.spinDepth.map((d) => ({ label: d.spins, value: d.sessions }))}
-                        valueFormatter={formatCompact}
-                      />
-                    </CardContent>
-                  </Card>
-                </div>
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  <StatCard label="Spin→Confirm 전환율" value={formatPercent(data.roulette.spinToConfirmRate)} />
-                  <StatCard label="재돌림율" value={formatPercent(data.roulette.respinRate)} hint="2회 이상 스핀한 세션 비율" higherIsBetter={false} />
-                </div>
-              </Section>
+                <DemoTile name="Dialog">
+                  {/* defaultOpen을 두지 않는다 — Radix의 모달 오버레이는 열린 채
+                     마운트되면 페이지 전체에 포인터 이벤트 잠금과 aria-hidden을
+                     건다. 트리거를 눌러야만 열려야 검증 페이지 자체가 막히지 않는다 */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button>
+                        <Plus aria-hidden className="size-4" />
+                        새 항목 만들기
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>새 항목</DialogTitle>
+                        <DialogDescription>이 창을 닫으면 입력한 내용은 저장되지 않습니다.</DialogDescription>
+                      </DialogHeader>
+                      <div className="flex flex-col gap-1.5">
+                        <label htmlFor="demo-dialog-title" className="text-sm font-medium">
+                          제목
+                        </label>
+                        <Input id="demo-dialog-title" placeholder="항목 제목" />
+                      </div>
+                      <DialogFooter>
+                        <DialogClose asChild>
+                          <Button variant="outline">취소</Button>
+                        </DialogClose>
+                        <DialogClose asChild>
+                          <Button>만들기</Button>
+                        </DialogClose>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                </DemoTile>
+              </div>
+            </section>
 
-              {/* 핵심 인게이지먼트 */}
-              <Section id="engagement" title="핵심 인게이지먼트" description="주당 결정 빈도 · 점착도 · 북극성(WRD) 깊은 확인.">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <StatCard
-                    label="주간 반복 결정자 (북극성)"
-                    value={formatNumber(data.overview.find((s) => s.id === 'wrd')!.value)}
-                    deltaPct={data.overview.find((s) => s.id === 'wrd')!.deltaPct}
-                    hint="한 주 2일+ 룰렛 결정 확정 사용자"
-                  />
-                  <StatCard
-                    label="DAU/WAU 점착도"
-                    value={formatPercent(data.overview.find((s) => s.id === 'stickiness')!.value)}
-                    deltaPct={data.overview.find((s) => s.id === 'stickiness')!.deltaPct}
-                    hint="일간활성/주간활성 — 습관 강도"
-                  />
-                  <StatCard label="주당 결정 빈도" value={`${data.roulette.weeklyDecisionFreq.toFixed(1)}회/주`} />
-                </div>
-              </Section>
-
-              {/* 기능 채택 */}
-              <Section id="features" title="기능 채택 매트릭스" description="부가 기능 하나하나가 얼마나 쓰이고, 리텐션에 얼마나 기여하는가.">
-                <Card padding="none">
-                  <CardContent>
-                    <Table label="기능별 채택률과 리텐션 리프트">
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>기능</TableHead>
-                          <TableHead>채택률</TableHead>
-                          <TableHead numeric>W2 리텐션 리프트</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {data.featureAdoption.features.map((f) => (
-                          <TableRow key={f.key}>
-                            <TableCell className="font-medium">{f.label}</TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-2">
-                                <Progress value={f.adoptionRate} size="sm" className="w-28" />
-                                <span className="text-muted-foreground w-10 shrink-0 text-xs tabular-nums">
-                                  {formatPercent(f.adoptionRate, 0)}
-                                </span>
-                              </div>
-                            </TableCell>
-                            <TableCell numeric>
-                              <TrendBadge deltaPct={f.retentionLift} />
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-              </Section>
-
-              {/* 바이럴 */}
-              <Section id="virality" title="바이럴" description="'함께 정하기' 룸이 만드는 초대 루프.">
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                  <Card className="lg:col-span-2">
-                    <CardHeader>
-                      <CardTitle className="text-sm">룸 생성 → 입장 추세</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <ChartLine
-                        data={data.virality.trend}
-                        series={[
-                          { key: 'created', label: '생성' },
-                          { key: 'joined', label: '입장' },
-                        ]}
-                        valueFormatter={formatCompact}
-                      />
-                    </CardContent>
-                  </Card>
-                  <div className="flex flex-col gap-4">
-                    <StatCard label="K-factor" value={data.virality.kFactor.toFixed(2)} hint="생성자 1인당 신규 입장 수" />
-                    <StatCard label="초대 전환율" value={formatPercent(data.virality.inviteConversion)} />
-                    <StatCard label="룸 코호트 리텐션 리프트" value={formatPercent(data.virality.roomCohortRetentionLift)} />
+            {/* Inputs */}
+            <section className="flex flex-col gap-5">
+              <h2 className="text-lg font-semibold">Inputs</h2>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <DemoTile name="Input">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="demo-input-name" className="text-sm font-medium">
+                      이름
+                    </label>
+                    <Input id="demo-input-name" placeholder="홍길동" />
                   </div>
-                </div>
-              </Section>
+                </DemoTile>
 
-              {/* 채널 비교 */}
-              <Section id="channels" title="채널 비교" description="PWA vs 앱인토스 — 두 배포 경로의 성과 차이.">
-                <Card padding="none">
-                  <CardContent>
-                    <Table label="채널별 핵심 지표 비교">
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>지표</TableHead>
-                          <TableHead numeric>PWA</TableHead>
-                          <TableHead numeric>앱인토스</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {data.channels.rows.map((row) => (
-                          <TableRow key={row.metric}>
-                            <TableCell className="font-medium">{row.metric}</TableCell>
-                            <TableCell numeric>{formatValue(row.pwa, row.unit)}</TableCell>
-                            <TableCell numeric>{formatValue(row.toss, row.unit)}</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-              </Section>
+                <DemoTile name="Textarea">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="demo-textarea-memo" className="text-sm font-medium">
+                      메모
+                    </label>
+                    <Textarea id="demo-textarea-memo" placeholder="전달할 내용을 입력합니다" />
+                  </div>
+                </DemoTile>
 
-              {/* 수익화 (2단계) */}
-              <Section id="monetization" title="수익화" description="Phase 2 — 앱인토스 광고 도입 이후 채워지는 자리.">
-                <Card>
-                  <CardContent>
-                    <EmptyState variant="no-results" size="compact">
-                      <EmptyStateIcon>
-                        <Inbox aria-hidden />
-                      </EmptyStateIcon>
-                      <EmptyStateTitle>아직 광고가 켜지지 않았습니다</EmptyStateTitle>
-                      <EmptyStateDescription>
-                        ARPDAU · 광고 노출/eCPM · 리워드 옵트인율 · 광고량↔리텐션 트레이드오프가 Phase 2에서 여기 표시됩니다.
-                      </EmptyStateDescription>
-                    </EmptyState>
-                  </CardContent>
-                </Card>
-              </Section>
+                <DemoTile name="Checkbox">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2">
+                      <Checkbox id="demo-checkbox-terms" />
+                      <label htmlFor="demo-checkbox-terms" className="text-sm">
+                        이용약관에 동의합니다
+                      </label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Checkbox id="demo-checkbox-all" checked="indeterminate" />
+                      <label htmlFor="demo-checkbox-all" className="text-sm">
+                        전체 선택
+                      </label>
+                    </div>
+                  </div>
+                </DemoTile>
 
-              {/* 설정 */}
-              <Section id="settings" title="설정" description="디자인 시스템 버전, 관리자 계정, KPI 알림 규칙.">
-                <SettingsSection overview={data.overview} adminEmail={adminEmail} onSignOut={onSignOut} />
-              </Section>
-            </>
-          )}
+                <DemoTile name="Radio">
+                  <div className="flex flex-col gap-3">
+                    <span className="text-sm font-medium">알림 수신 방법</span>
+                    <RadioGroup defaultValue="email" aria-label="알림 수신 방법">
+                      <div className="flex items-center gap-2">
+                        <RadioGroupItem value="email" id="demo-radio-email" />
+                        <label htmlFor="demo-radio-email" className="text-sm">
+                          이메일
+                        </label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <RadioGroupItem value="sms" id="demo-radio-sms" />
+                        <label htmlFor="demo-radio-sms" className="text-sm">
+                          문자 메시지
+                        </label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <RadioGroupItem value="push" id="demo-radio-push" />
+                        <label htmlFor="demo-radio-push" className="text-sm">
+                          푸시 알림
+                        </label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                </DemoTile>
+
+                <DemoTile name="Switch">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2">
+                      <Switch id="demo-switch-notify" defaultChecked />
+                      <label htmlFor="demo-switch-notify" className="text-sm">
+                        알림 받기
+                      </label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Switch id="demo-switch-sync" pending defaultChecked />
+                      <label htmlFor="demo-switch-sync" className="text-sm">
+                        동기화 중
+                      </label>
+                    </div>
+                  </div>
+                </DemoTile>
+
+                <DemoTile name="Select">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="demo-select-status" className="text-sm font-medium">
+                      상태
+                    </label>
+                    <Select defaultValue="active">
+                      <SelectTrigger id="demo-select-status">
+                        <SelectValue placeholder="상태 선택" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="active">활성</SelectItem>
+                        <SelectItem value="pending">대기</SelectItem>
+                        <SelectItem value="blocked">차단</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </DemoTile>
+              </div>
+            </section>
+
+            {/* Navigation */}
+            <section className="flex flex-col gap-5">
+              <h2 className="text-lg font-semibold">Navigation</h2>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <DemoTile name="Tabs">
+                  <Tabs defaultValue="overview">
+                    <TabsList>
+                      <TabsTrigger value="overview">개요</TabsTrigger>
+                      <TabsTrigger value="members">멤버</TabsTrigger>
+                      <TabsTrigger value="settings">설정</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="overview">최근 활동과 요약 지표를 보여줍니다.</TabsContent>
+                    <TabsContent value="members">이 워크스페이스에 속한 사용자 목록입니다.</TabsContent>
+                    <TabsContent value="settings">알림과 권한을 설정합니다.</TabsContent>
+                  </Tabs>
+                </DemoTile>
+
+                <DemoTile name="Breadcrumb">
+                  <Breadcrumb>
+                    <BreadcrumbList>
+                      <BreadcrumbItem>
+                        <BreadcrumbLink href="#">홈</BreadcrumbLink>
+                      </BreadcrumbItem>
+                      <BreadcrumbSeparator />
+                      <BreadcrumbItem>
+                        <BreadcrumbEllipsis />
+                      </BreadcrumbItem>
+                      <BreadcrumbSeparator />
+                      <BreadcrumbItem>
+                        <BreadcrumbLink href="#">사용자 관리</BreadcrumbLink>
+                      </BreadcrumbItem>
+                      <BreadcrumbSeparator />
+                      <BreadcrumbItem>
+                        <BreadcrumbPage>김도윤</BreadcrumbPage>
+                      </BreadcrumbItem>
+                    </BreadcrumbList>
+                  </Breadcrumb>
+                </DemoTile>
+
+                <DemoTile name="Pagination" wide>
+                  <Pagination>
+                    <PaginationInfo>총 42개 항목 중 21~30번째를 보여줍니다.</PaginationInfo>
+                    <div className="flex items-center gap-1">
+                      <Button variant="outline" size="icon" aria-label="이전 페이지">
+                        <ChevronLeft aria-hidden className="size-4" />
+                      </Button>
+                      <PaginationContent>
+                        <PaginationItem>
+                          <Button variant="ghost" size="sm">
+                            1
+                          </Button>
+                        </PaginationItem>
+                        <PaginationItem>
+                          <Button size="sm">2</Button>
+                        </PaginationItem>
+                        <PaginationItem>
+                          <Button variant="ghost" size="sm">
+                            3
+                          </Button>
+                        </PaginationItem>
+                      </PaginationContent>
+                      <Button variant="outline" size="icon" aria-label="다음 페이지">
+                        <ChevronRight aria-hidden className="size-4" />
+                      </Button>
+                    </div>
+                  </Pagination>
+                </DemoTile>
+
+                <DemoTile name="Accordion">
+                  <Accordion type="single" collapsible defaultValue="item-1">
+                    <AccordionItem value="item-1">
+                      <AccordionTrigger>결제는 언제 청구되나요</AccordionTrigger>
+                      <AccordionContent>매월 1일에 전월 사용량 기준으로 청구합니다.</AccordionContent>
+                    </AccordionItem>
+                    <AccordionItem value="item-2">
+                      <AccordionTrigger>플랜을 변경할 수 있나요</AccordionTrigger>
+                      <AccordionContent>설정 화면에서 언제든지 변경할 수 있습니다.</AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                </DemoTile>
+
+                <DemoTile name="Steps" wide>
+                  <Steps>
+                    <Step state="complete">
+                      <StepIndicator>1</StepIndicator>
+                      <StepLabel>계정 생성</StepLabel>
+                      <StepDescription>완료</StepDescription>
+                    </Step>
+                    <Step state="current">
+                      <StepIndicator>2</StepIndicator>
+                      <StepLabel>본인 인증</StepLabel>
+                      <StepDescription>진행중</StepDescription>
+                    </Step>
+                    <Step state="pending">
+                      <StepIndicator>3</StepIndicator>
+                      <StepLabel>결제 정보</StepLabel>
+                      <StepDescription>대기</StepDescription>
+                    </Step>
+                    <Step state="error">
+                      <StepIndicator>4</StepIndicator>
+                      <StepLabel>최종 확인</StepLabel>
+                      <StepDescription>오류</StepDescription>
+                    </Step>
+                  </Steps>
+                </DemoTile>
+              </div>
+            </section>
+
+            {/* Data Display */}
+            <section className="flex flex-col gap-5">
+              <h2 className="text-lg font-semibold">Data Display</h2>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <DemoTile name="Card">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>월간 리포트</CardTitle>
+                      <CardDescription>8월 요약 통계입니다.</CardDescription>
+                      <CardAction>
+                        <Button variant="ghost" size="icon" aria-label="더 보기">
+                          <MoreHorizontal aria-hidden className="size-4" />
+                        </Button>
+                      </CardAction>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-muted-foreground">신규 가입자 128명, 활성 사용자 1,204명입니다.</p>
+                    </CardContent>
+                    <CardFooter>
+                      <Button variant="outline" size="sm">
+                        내려받기
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                </DemoTile>
+
+                <DemoTile name="Table" wide>
+                  <Table label="최근 가입자 목록">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>이름</TableHead>
+                        <TableHead>이메일</TableHead>
+                        <TableHead>상태</TableHead>
+                        <TableHead numeric>가입일</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      <TableRow>
+                        <TableCell>김도윤</TableCell>
+                        <TableCell>doyoon@example.com</TableCell>
+                        <TableCell>
+                          <Badge variant="success">활성</Badge>
+                        </TableCell>
+                        <TableCell numeric>2026.08.01</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell>이서연</TableCell>
+                        <TableCell>seoyeon@example.com</TableCell>
+                        <TableCell>
+                          <Badge variant="warning">대기</Badge>
+                        </TableCell>
+                        <TableCell numeric>2026.08.12</TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                </DemoTile>
+
+                <DemoTile name="Avatar">
+                  <div className="flex items-center gap-3">
+                    <Avatar size="sm">
+                      <AvatarFallback>JS</AvatarFallback>
+                    </Avatar>
+                    <Avatar>
+                      <AvatarFallback>DY</AvatarFallback>
+                    </Avatar>
+                    <Avatar size="lg">
+                      <AvatarFallback>SY</AvatarFallback>
+                    </Avatar>
+                  </div>
+                </DemoTile>
+
+                <DemoTile name="Badge">
+                  <div className="flex flex-wrap gap-2">
+                    <Badge>중립</Badge>
+                    <Badge variant="info">정보</Badge>
+                    <Badge variant="success">성공</Badge>
+                    <Badge variant="warning">주의</Badge>
+                    <Badge variant="destructive">위험</Badge>
+                  </div>
+                </DemoTile>
+
+                <DemoTile name="DescriptionList" wide>
+                  <div className="flex flex-col gap-6">
+                    <DescriptionList layout="horizontal">
+                      <DescriptionItem>
+                        <DescriptionTerm>이름</DescriptionTerm>
+                        <DescriptionDetail>김도윤</DescriptionDetail>
+                      </DescriptionItem>
+                      <DescriptionItem>
+                        <DescriptionTerm>이메일</DescriptionTerm>
+                        <DescriptionDetail>doyoon@example.com</DescriptionDetail>
+                      </DescriptionItem>
+                      <DescriptionItem>
+                        <DescriptionTerm>상태</DescriptionTerm>
+                        <DescriptionDetail>
+                          <Badge variant="success">활성</Badge>
+                        </DescriptionDetail>
+                      </DescriptionItem>
+                    </DescriptionList>
+                    <Separator />
+                    <DescriptionList columns="two">
+                      <DescriptionItem>
+                        <DescriptionTerm>부서</DescriptionTerm>
+                        <DescriptionDetail>플랫폼팀</DescriptionDetail>
+                      </DescriptionItem>
+                      <DescriptionItem>
+                        <DescriptionTerm>역할</DescriptionTerm>
+                        <DescriptionDetail>관리자</DescriptionDetail>
+                      </DescriptionItem>
+                    </DescriptionList>
+                  </div>
+                </DemoTile>
+
+                <DemoTile name="Separator">
+                  <div className="flex flex-col gap-4">
+                    <div>
+                      <p className="text-sm">위 섹션</p>
+                      <Separator className="my-3" />
+                      <p className="text-sm">아래 섹션</p>
+                    </div>
+                    <div className="flex h-4 items-center gap-3 text-sm text-muted-foreground">
+                      <span>초안</span>
+                      <Separator orientation="vertical" />
+                      <span>검토중</span>
+                      <Separator orientation="vertical" />
+                      <span>완료</span>
+                    </div>
+                  </div>
+                </DemoTile>
+
+                <DemoTile name="Skeleton">
+                  <div className="flex flex-col gap-3">
+                    <Skeleton shape="title" />
+                    <Skeleton shape="text" />
+                    <Skeleton shape="text" className="w-3/4" />
+                    <div className="flex items-center gap-3">
+                      <Skeleton shape="circle" />
+                      <Skeleton shape="block" className="flex-1" />
+                    </div>
+                  </div>
+                </DemoTile>
+              </div>
+            </section>
+
+            {/* Feedback */}
+            <section className="flex flex-col gap-5">
+              <h2 className="text-lg font-semibold">Feedback</h2>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <DemoTile name="Alert" wide>
+                  <div className="flex flex-col gap-3">
+                    <Alert variant="info">
+                      <Info aria-hidden />
+                      <div>
+                        <AlertTitle>안내</AlertTitle>
+                        <AlertDescription>이 화면은 검토용 데이터를 보여줍니다.</AlertDescription>
+                      </div>
+                    </Alert>
+                    <Alert variant="success">
+                      <CheckCircle2 aria-hidden />
+                      <div>
+                        <AlertTitle>저장 완료</AlertTitle>
+                        <AlertDescription>변경한 내용이 정상적으로 반영되었습니다.</AlertDescription>
+                      </div>
+                    </Alert>
+                    <Alert variant="warning">
+                      <AlertTriangle aria-hidden />
+                      <div>
+                        <AlertTitle>확인 필요</AlertTitle>
+                        <AlertDescription>일부 필드가 비어 있어 저장이 지연될 수 있습니다.</AlertDescription>
+                      </div>
+                    </Alert>
+                    <Alert variant="destructive">
+                      <XCircle aria-hidden />
+                      <div>
+                        <AlertTitle>처리 실패</AlertTitle>
+                        <AlertDescription>서버 응답이 없어 요청이 취소되었습니다.</AlertDescription>
+                      </div>
+                    </Alert>
+                  </div>
+                </DemoTile>
+
+                <DemoTile name="Progress">
+                  <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-1.5">
+                      <p className="text-sm text-muted-foreground">업로드 60퍼센트</p>
+                      <Progress value={60} />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <p className="text-sm text-muted-foreground">동기화 80퍼센트</p>
+                      <Progress value={80} variant="success" size="sm" />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <p className="text-sm text-muted-foreground">처리 중, 남은 시간 미상</p>
+                      <Progress value={null} variant="warning" />
+                    </div>
+                  </div>
+                </DemoTile>
+
+                <DemoTile name="Toast">
+                  {/* 제어 상태로 열고 닫는다 — defaultOpen을 두지 않으므로
+                     마운트 시점에는 화면에 아무것도 나타나지 않는다 */}
+                  <Button onClick={() => setToastOpen(true)} variant="outline">
+                    <Bell aria-hidden className="size-4" />
+                    토스트 보이기
+                  </Button>
+                  <Toast open={toastOpen} onOpenChange={setToastOpen} variant="success">
+                    <div className="flex flex-1 flex-col gap-1">
+                      <ToastTitle>저장되었습니다</ToastTitle>
+                    </div>
+                    <ToastAction altText="실행 취소" onClick={() => setToastOpen(false)}>
+                      실행 취소
+                    </ToastAction>
+                    <ToastClose />
+                  </Toast>
+                </DemoTile>
+
+                <DemoTile name="Tooltip">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label="도움말">
+                        <Info aria-hidden className="size-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>표에 표시되는 값은 최근 24시간 기준입니다.</TooltipContent>
+                  </Tooltip>
+                </DemoTile>
+
+                <DemoTile name="EmptyState">
+                  <EmptyState variant="no-results" size="compact">
+                    <EmptyStateIcon>
+                      <Inbox aria-hidden />
+                    </EmptyStateIcon>
+                    <EmptyStateTitle>검색 결과가 없습니다</EmptyStateTitle>
+                    <EmptyStateDescription>다른 검색어로 다시 시도합니다.</EmptyStateDescription>
+                    <EmptyStateAction>
+                      <Button variant="outline" size="sm">
+                        검색어 지우기
+                      </Button>
+                    </EmptyStateAction>
+                  </EmptyState>
+                </DemoTile>
+              </div>
+            </section>
+          </div>
+
+          <ToastViewport />
         </div>
-      </AppShell>
+      </ToastProvider>
     </TooltipProvider>
   )
-}
-
-/*
- * 관리자 1인 전용 게이트. Supabase 세션을 확인하는 동안(loading)은 빈
- * 배경만 보여준다 — 그 짧은 순간에 로그인 화면이 번쩍였다 사라지면
- * "지금 로그인된 건가 아닌가" 헷갈린다. signed-out이면 화이트리스트에
- * 걸렸든 아예 로그인 전이든 같은 LoginPage로 보낸다(둘을 구분하는 안내
- * 문구는 useAuth().error에 이미 담겨 있다). password-recovery는 재설정
- * 메일 링크를 눌러 들어온 경우 — 새 비밀번호를 설정해야만 대시보드로
- * 넘어간다(auth.tsx 주석 참고).
- */
-export function App() {
-  const auth = useAuth()
-
-  if (auth.status === 'loading') {
-    return <div className="bg-background min-h-svh" />
-  }
-  if (auth.status === 'password-recovery') {
-    return <SetNewPasswordPage />
-  }
-  if (auth.status !== 'signed-in') {
-    return <LoginPage />
-  }
-  return <Dashboard adminEmail={auth.user.email ?? ''} onSignOut={auth.signOut} />
 }
