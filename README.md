@@ -1,7 +1,7 @@
 # Admin Design System Starter
 
 어드민 서비스를 새로 시작할 때 쓰는 출발점입니다. Vite + React 19 + TypeScript +
-Tailwind v4 위에 어드민 디자인 시스템 컴포넌트 26개를 얹어 둔 템플릿입니다.
+Tailwind v4 위에 어드민 디자인 시스템 컴포넌트 40개를 얹어 둔 템플릿입니다.
 
 이 저장소는 완성된 제품이 아닙니다. `src/App.tsx`는 디자인 시스템이 실제로
 동작하는지 눈으로 확인하는 검증 페이지 하나만 담고 있습니다. 새 서비스를
@@ -28,9 +28,12 @@ npm run lint     # oxlint
 아래 세 디렉터리가 디자인 시스템 그 자체입니다. 나머지(App.tsx, main.tsx)는
 이 디렉터리들을 가져다 쓰는 예시일 뿐입니다.
 
-- `src/components/ui/` — 컴포넌트 26개. Radix Primitives 위에 이 시스템의
-  variant와 토큰을 입힌 것입니다.
-- `src/lib/` — `utils.ts`(`cn` 함수)와 `theme.ts`(라이트·다크 전환 훅).
+- `src/components/ui/` — 컴포넌트 40개. Radix Primitives 위에 이 시스템의
+  variant와 토큰을 입힌 것입니다. 차트(`chart*.tsx` 8개)와 대시보드 조각
+  (`app-shell`·`page-header`·`stat-card`·`trend-badge`), `sheet`,
+  `password-input`을 뺀 기본 컴포넌트 26개가 `src/App.tsx`에 타일로 나옵니다.
+- `src/lib/` — `utils.ts`(`cn` 함수)와 `theme.ts`(라이트·다크 전환 훅),
+  `format.ts`(숫자·퍼센트 표기).
 - `src/styles/` — `tokens.css`(색상·간격·그림자 등 디자인 토큰)와
   `globals.css`(진입점).
 

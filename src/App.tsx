@@ -92,14 +92,16 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/comp
 
 /*
  * 이 파일이 하는 일은 문서화가 아니라 점검이다. 새 서비스를 시작하는
- * 사람이 클론 직후 이 화면 하나만 보고 26개 컴포넌트가 실제로 그려지고,
+ * 사람이 클론 직후 이 화면 하나만 보고 기본 컴포넌트 26개가 실제로 그려지고,
  * 토큰이 풀리고, 라이트·다크 두 테마가 맞는지 확인한다. 그래서 각
  * 컴포넌트를 설명하지 않고 그냥 대표적인 쓰임 하나만 놓는다. 이 화면이
  * 필요 없어지면(실제 제품 화면을 채우기 시작하면) 그대로 지운다.
  *
  * 그룹은 원본 시스템의 분류(Actions·Inputs·Navigation·Data Display·
- * Feedback)를 그대로 따른다. 타일 하나가 파일 하나에 대응한다 — 26개
- * 컴포넌트 파일과 타일 26개가 정확히 맞아떨어진다.
+ * Feedback)를 그대로 따른다. 타일 하나가 파일 하나에 대응한다 —
+ * src/components/ui의 40개 파일 중 차트(chart*.tsx 8개), 대시보드
+ * 조각(app-shell·page-header·stat-card·trend-badge), sheet,
+ * password-input 14개를 뺀 기본 컴포넌트 26개가 타일 26개와 맞아떨어진다.
  */
 
 /* 타일 하나의 뼈대. Card를 재사용하지 않는다 — Card 자신도 이 목록에서
@@ -132,7 +134,7 @@ export function App() {
                 <p className="text-sm font-medium text-muted-foreground">Admin Design System Starter</p>
                 <h1 className="text-2xl font-semibold">디자인 시스템 검증 페이지</h1>
                 <p className="text-sm text-muted-foreground">
-                  이 화면은 문서가 아니라 점검 목록입니다. 26개 컴포넌트가 실제로 그려지고 토큰이
+                  이 화면은 문서가 아니라 점검 목록입니다. 기본 컴포넌트 26개가 실제로 그려지고 토큰이
                   정상적으로 풀리는지 한 화면에서 확인합니다. 새 서비스를 시작할 때는 이 파일을
                   지우고 그 자리에 실제 화면을 채웁니다.
                 </p>
