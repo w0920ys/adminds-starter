@@ -13,6 +13,12 @@ import { cn } from '@/lib/utils'
  * 보이기 상태는 내부에서만 관리한다(비제어) — 소비자가 알 필요 없는
  * 순수 UI 상태라서 TrendBadge가 방향 아이콘을 내부에서 고르는 것과
  * 같은 이유다.
+ *
+ * 폭은 바깥 그릇이 정한다 — 그릇이 부모를 채우고 토글이 그 오른쪽 끝에
+ * 붙으므로, 폭을 줄이려면 PasswordInput을 감싼 쪽에서 줄인다. className은
+ * Input에 그대로 내려가므로 여기에 폭을 주면 토글이 입력 칸 밖에 남는다.
+ * 입력이 disabled면 토글도 함께 막는다 — 바꿀 수 없는 값을 펼쳐 보는
+ * 동작만 살아 있으면 상태가 어긋나 보인다.
  */
 type PasswordInputProps = Omit<React.ComponentProps<'input'>, 'type' | 'size'> &
   VariantProps<typeof controlShellVariants>
@@ -23,7 +29,7 @@ function PasswordInput({ className, size, ...props }: PasswordInputProps) {
   const inputId = props.id ?? id
 
   return (
-    <div className="relative">
+    <div data-slot="password-input" className="relative">
       <Input
         {...props}
         id={inputId}
@@ -33,11 +39,16 @@ function PasswordInput({ className, size, ...props }: PasswordInputProps) {
       />
       <button
         type="button"
+        data-slot="password-input-toggle"
         onClick={() => setVisible((v) => !v)}
+        disabled={props.disabled}
         aria-label={visible ? '비밀번호 숨기기' : '비밀번호 표시'}
         aria-controls={inputId}
         aria-pressed={visible}
-        className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex w-9 items-center justify-center"
+        className={cn(
+          'text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-md outline-none',
+          'focus-visible:ring-ring/50 focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50',
+        )}
       >
         {visible ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
       </button>
