@@ -5,9 +5,9 @@
 필요해서, adminds의 기존 컴포넌트와 **같은 컨벤션**(flat 파일, `data-slot` 속성,
 cva variant, 토큰 기반 색상, 범용 props)으로 이 저장소에 먼저 만들어 두었다.
 
-**2026-12-22 갱신**: 그때 로컬 전용이던 컴포넌트와 수정은 워크벤치 v0.28.0과
-v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소도 v0.30.0 정식 버전으로
-동기화했다(아래 "이미 반영됨" 참고). **이제 스타터에만 있는 컴포넌트 수정은 없다.**
+**2026-12-23 갱신**: 그때 로컬 전용이던 컴포넌트와 수정은 워크벤치 v0.28.0과
+v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소는 지금 v0.31.0 정식 버전으로
+동기화되어 있다(아래 "이미 반영됨" 참고). **이제 스타터에만 있는 컴포넌트 수정은 없다.**
 남은 차이는 `lib/format.ts`(정식 판의 상위 집합)와 `tokens.css`의 overflow 예외
 두 가지뿐이다.
 
@@ -23,7 +23,7 @@ v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소도 v0
 | `chart-line.tsx`/`chart-bar.tsx`/`chart-pie.tsx`/`chart-radial.tsx` | 정식 레지스트리 컴포넌트. 동기화 완료 |
 | `chart-area.tsx`/`chart-radar.tsx` | v0.28.0 정식 버전으로 동기화(계열이 하나면 `fillOpacity` 0.9) |
 | `chart-funnel.tsx` | v0.28.0에 정식 반영. API가 바뀌었다 — 자체 `<Card>`를 품고 `title`/`description`/`config`/`categoryKey`/`valueKey`를 받으며, 단계 색은 행마다 `fill`(예: `var(--chart-seq-1)`)로 넘긴다 |
-| `stat-card.tsx`/`trend-badge.tsx` | v0.28.0에 정식 반영. 동기화 완료 |
+| `stat-card.tsx`/`trend-badge.tsx` | v0.28.0에 정식 반영. 동기화 완료. `stat-card.tsx`는 v0.31.0에서 `metric-card.tsx`(`MetricCard`)로 이름이 바뀌었다(옛 이름 별칭 없음) |
 | `app-shell.tsx` | v0.28.0에 정식 반영(모바일은 햄버거 → `Sheet` 세로 목록, `md:h-svh` + `main`의 `min-h-0` 유지). 동기화 완료 |
 | `page-header.tsx` | v0.28.0에 정식 반영. 동기화 완료 |
 | `card.tsx`의 `has-[[data-slot=card-action]]:grid-cols-[1fr_auto]` | v0.28.0에 정식 반영. 동기화 완료 |
@@ -36,9 +36,15 @@ v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소도 v0
 | `password-input.tsx` | v0.30.0에 정식 반영(`data-slot`, 입력이 disabled면 토글도 막음, 토글 focus 링). 정식 판으로 동기화 |
 | `app-shell.tsx`·`table.tsx`·`toast.tsx` | v0.30.0 정식 버전으로 동기화(App Shell 메뉴 그룹과 말줄임 Tooltip, Table 정렬 머리·고정 열 hover·체크박스 가운데·`--table-viewport-width`, Toast 불투명 배경) |
 | `tokens.css` 본문 줄바꿈 | v0.30.0 정식 버전으로 동기화(`word-break: keep-all`, `overflow-wrap: anywhere`) |
+| `tokens.css` canvas 토큰 | v0.31.0 정식 버전으로 동기화(`--canvas` 라이트 `oklch(0.97 0 0)`, 다크 `oklch(0.145 0 0)`, `--color-canvas`) |
+| `app-shell.tsx`·`page-header.tsx` | v0.31.0 정식 버전으로 동기화(셸 바탕 `bg-canvas`, 사이드바와 모바일 상단 바는 `bg-card`, 사이드바 오른쪽 선과 Page Header 아래 선 제거) |
+| `card.tsx`·`table.tsx` | v0.31.0 정식 버전으로 동기화(Card `variant="surface"`, 표 고정 칸이 `--table-surface`를 따름, Card surface 안에서 표 바깥선 없음, 머리 행 `bg-surface-raised`) |
+| `tooltip.tsx`·`steps.tsx` | v0.31.0 정식 버전으로 동기화(Tooltip 라이트 검정·다크 흰 배경, `showTail`, placement 12가지, Steps `size` sm·default·lg) |
+| `metric-card.tsx` | v0.31.0 정식 컴포넌트. `stat-card.tsx`를 지우고 받았다(`variant`를 Card에 넘김) |
 
 삭제된 로컬 파일: `chart-bar-horizontal.tsx`, `chart-bar-vertical.tsx`, `chart-donut.tsx`,
-`chart-view-select.tsx`(정식 컴포넌트로 대체돼 더 이상 필요 없음).
+`chart-view-select.tsx`(정식 컴포넌트로 대체돼 더 이상 필요 없음), `stat-card.tsx`(v0.31.0에서
+`metric-card.tsx`로 이름이 바뀜).
 
 ## 스타터에만 남은 차이 (2가지)
 
@@ -68,7 +74,7 @@ v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소도 v0
       `--overwrite`로 함께 덮어쓴다. 받은 뒤 `git status`로 확인해 위 파일과
       `tokens.css` 예외를 되돌린다.
 - [ ] 예전 레지스트리의 `chart.json`은 `registry:lib` 타입이라 `src/lib/chart.tsx`에
-      사본을 만들었다. v0.30.0에서는 `registry:ui`(`src/components/ui/chart.tsx`)라
+      사본을 만들었다. v0.30.0부터는 `registry:ui`(`src/components/ui/chart.tsx`)라
       사본이 생기지 않지만, 받은 뒤 `src/lib/chart.tsx`가 생겼으면 지운다.
 - [ ] `npm test`, `npm run build`, `npm run lint`를 통과시키고 `npm run dev`로
       `src/App.tsx` 검토 페이지를 라이트·다크 모두 확인한다.

@@ -30,7 +30,7 @@ npm run lint     # oxlint
 
 - `src/components/ui/` — 컴포넌트 40개. Radix Primitives 위에 이 시스템의
   variant와 토큰을 입힌 것입니다. 차트(`chart*.tsx` 8개)와 대시보드 조각
-  (`app-shell`·`page-header`·`stat-card`·`trend-badge`), `sheet`,
+  (`app-shell`·`page-header`·`metric-card`·`trend-badge`), `sheet`,
   `password-input`을 뺀 기본 컴포넌트 26개가 `src/App.tsx`에 타일로 나옵니다.
 - `src/lib/` — `utils.ts`(`cn` 함수)와 `theme.ts`(라이트·다크 전환 훅),
   `format.ts`(숫자·퍼센트 표기).
