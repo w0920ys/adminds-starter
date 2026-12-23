@@ -100,7 +100,7 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/comp
  * 그룹은 원본 시스템의 분류(Actions·Inputs·Navigation·Data Display·
  * Feedback)를 그대로 따른다. 타일 하나가 파일 하나에 대응한다 —
  * src/components/ui의 40개 파일 중 차트(chart*.tsx 8개), 대시보드
- * 조각(app-shell·page-header·stat-card·trend-badge), sheet,
+ * 조각(app-shell·page-header·metric-card·trend-badge), sheet,
  * password-input 14개를 뺀 기본 컴포넌트 26개가 타일 26개와 맞아떨어진다.
  */
 
