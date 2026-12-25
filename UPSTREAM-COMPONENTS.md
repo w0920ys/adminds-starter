@@ -5,8 +5,8 @@
 필요해서, adminds의 기존 컴포넌트와 **같은 컨벤션**(flat 파일, `data-slot` 속성,
 cva variant, 토큰 기반 색상, 범용 props)으로 이 저장소에 먼저 만들어 두었다.
 
-**2026-12-23 갱신**: 그때 로컬 전용이던 컴포넌트와 수정은 워크벤치 v0.28.0과
-v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소는 지금 v0.31.0 정식 버전으로
+**2026-12-26 갱신**: 그때 로컬 전용이던 컴포넌트와 수정은 워크벤치 v0.28.0과
+v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소는 지금 v0.32.0 정식 버전으로
 동기화되어 있다(아래 "이미 반영됨" 참고). **이제 스타터에만 있는 컴포넌트 수정은 없다.**
 남은 차이는 `lib/format.ts`(정식 판의 상위 집합)와 `tokens.css`의 overflow 예외
 두 가지뿐이다.
@@ -41,6 +41,9 @@ v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소는 �
 | `card.tsx`·`table.tsx` | v0.31.0 정식 버전으로 동기화(Card `variant="surface"`, 표 고정 칸이 `--table-surface`를 따름, Card surface 안에서 표 바깥선 없음, 머리 행 `bg-surface-raised`) |
 | `tooltip.tsx`·`steps.tsx` | v0.31.0 정식 버전으로 동기화(Tooltip 라이트 검정·다크 흰 배경, `showTail`, placement 12가지, Steps `size` sm·default·lg) |
 | `metric-card.tsx` | v0.31.0 정식 컴포넌트. `stat-card.tsx`를 지우고 받았다(`variant`를 Card에 넘김) |
+| `tokens.css` Text Style | v0.32.0 정식 버전으로 동기화(`text-display-1-semibold`부터 `text-caption-1-semibold`까지 13개 `@utility`, `--font-mono`, Caption 1도 모바일에서 `text-12`처럼 커짐). overflow 예외는 그대로 유지 |
+| `lib/utils.ts` Text Style 등록 | v0.32.0 정식 버전으로 동기화(Text Style 13개를 tailwind-merge font-size 그룹에 등록해 색 유틸과 충돌하지 않음) |
+| 컴포넌트 글자 클래스 | v0.32.0 정식 버전으로 동기화. 숫자 크기와 `font-*` 조합을 Text Style로 바꾼 32개 파일(accordion, alert, app-shell, avatar, badge, breadcrumb, button, card, chart 계열 8개, description-list, dialog, dropdown-menu, empty-state, input, metric-card, page-header, pagination, select, sheet, steps, table, tabs, toast, tooltip, trend-badge)을 받았다. 이름 변경이나 삭제는 없다 |
 
 삭제된 로컬 파일: `chart-bar-horizontal.tsx`, `chart-bar-vertical.tsx`, `chart-donut.tsx`,
 `chart-view-select.tsx`(정식 컴포넌트로 대체돼 더 이상 필요 없음), `stat-card.tsx`(v0.31.0에서
