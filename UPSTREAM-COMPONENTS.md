@@ -5,8 +5,8 @@
 필요해서, adminds의 기존 컴포넌트와 **같은 컨벤션**(flat 파일, `data-slot` 속성,
 cva variant, 토큰 기반 색상, 범용 props)으로 이 저장소에 먼저 만들어 두었다.
 
-**2026-12-26 갱신**: 그때 로컬 전용이던 컴포넌트와 수정은 워크벤치 v0.28.0과
-v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소는 지금 v0.32.0 정식 버전으로
+**2026-12-31 갱신**: 그때 로컬 전용이던 컴포넌트와 수정은 워크벤치 v0.28.0과
+v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소는 지금 v0.33.0 정식 버전으로
 동기화되어 있다(아래 "이미 반영됨" 참고). **이제 스타터에만 있는 컴포넌트 수정은 없다.**
 남은 차이는 `lib/format.ts`(정식 판의 상위 집합)와 `tokens.css`의 overflow 예외
 두 가지뿐이다.
@@ -44,6 +44,13 @@ v0.30.0에서 모두 정식 레지스트리에 들어갔고, 이 저장소는 �
 | `tokens.css` Text Style | v0.32.0 정식 버전으로 동기화(`text-display-1-semibold`부터 `text-caption-1-semibold`까지 13개 `@utility`, `--font-mono`, Caption 1도 모바일에서 `text-12`처럼 커짐). overflow 예외는 그대로 유지 |
 | `lib/utils.ts` Text Style 등록 | v0.32.0 정식 버전으로 동기화(Text Style 13개를 tailwind-merge font-size 그룹에 등록해 색 유틸과 충돌하지 않음) |
 | 컴포넌트 글자 클래스 | v0.32.0 정식 버전으로 동기화. 숫자 크기와 `font-*` 조합을 Text Style로 바꾼 32개 파일(accordion, alert, app-shell, avatar, badge, breadcrumb, button, card, chart 계열 8개, description-list, dialog, dropdown-menu, empty-state, input, metric-card, page-header, pagination, select, sheet, steps, table, tabs, toast, tooltip, trend-badge)을 받았다. 이름 변경이나 삭제는 없다 |
+
+| `table.tsx`·`lib/table.ts` | v0.33.0 정식 버전으로 동기화(`sticky`에 `'end'`를 더해 오른쪽 열 고정, 가려진 열이 있으면 고정 열 가장자리에 그림자). `table` 레지스트리 항목이 `src/lib/table.ts`(`stickySide`, `tableFadeMask`, `tableScrollEdges`)를 함께 담아 새로 받았다 |
+| `tokens.css` 고정 열 그림자 | v0.33.0 정식 버전으로 동기화(`--sticky-edge`, `--shadow-sticky-edge`, 라이트·다크 `color-scheme`). overflow 예외는 그대로 유지 |
+| `button.tsx`·`input.tsx` | v0.33.0 정식 버전으로 동기화(sm 크기 글자가 Button은 `text-label-2-medium`, Input 계열은 `text-body-3-regular`로 14px. 높이는 그대로) |
+| `metric-card.tsx` | v0.33.0 정식 버전으로 동기화(`variant` 기본값이 `outlined`에서 `surface`로 바뀜, 좁은 칸에서 증감이 값 아래 줄로 내려감). 흰 면이나 Card 안에 둘 때는 `variant="outlined"`를 넘긴다 |
+| `alert.tsx` | v0.33.0 정식 버전으로 동기화(글자 14px, 아이콘과 내용을 Alert가 스스로 묶음, `AlertDescription`은 div, `AlertAction` 새로 더함). Title과 Description을 div로 감싼 기존 호출도 모양이 같다 |
+| `app-shell.tsx` | v0.33.0 정식 버전으로 동기화(본문으로 건너뛰기 링크, `layout="header"`) |
 
 삭제된 로컬 파일: `chart-bar-horizontal.tsx`, `chart-bar-vertical.tsx`, `chart-donut.tsx`,
 `chart-view-select.tsx`(정식 컴포넌트로 대체돼 더 이상 필요 없음), `stat-card.tsx`(v0.31.0에서
